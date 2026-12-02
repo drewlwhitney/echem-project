@@ -1,6 +1,8 @@
 import numpy as np
 import polars as pl
 from matplotlib import pyplot as plt
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 
 from common import C25, FARADAY, GASSY, data_file, figure_dir
 
@@ -21,8 +23,41 @@ def nernst(atmospheres: np.ndarray) -> np.ndarray:
     )
 
 
-def main():
+def plot() -> tuple[Figure, Axes]:
+    # load the literature data and plot it with the OCV
+    data = pl.scan_csv(
+        data_file,
+        has_header=False,
+        new_columns=["current_density", "voltage"],
+        schema_overrides=[pl.Float64, pl.Float64],
+    ).collect()
 
+    figure, axis = plt.subplots()
+
+    axis.plot(
+        data["current_density"] * 10,  # data is scaled wrong
+        data["voltage"],
+        marker=".",
+        label="Literature Data",
+        linestyle="None",
+    )
+
+    axis.axhline(
+        standard_state_potential, color="black", linestyle="--", label="OCV"
+    )
+
+    axis.set_ylim(0)
+    axis.margins(0, 0)
+    axis.set_xlabel("Current Density (mA/cm²)")
+    axis.set_ylabel("Voltage (V)")
+    axis.legend()
+    figure.set_size_inches(5, 5)
+    figure.tight_layout()
+
+    return figure, axis
+
+
+def main():
     print(f"Gibbs = {gibbs_reaction / 1000:.3f} kJ/mol")
     print(f"U° = {standard_state_potential:.3f} V")
     figure, axis = plt.subplots()
@@ -46,35 +81,7 @@ def main():
 
     figure.savefig(figure_dir.joinpath("nernst.svg"))
 
-    # load the literature data and plot it with the OCV
-    data = pl.scan_csv(
-        data_file,
-        has_header=False,
-        new_columns=["current_density", "voltage"],
-        schema_overrides=[pl.Float64, pl.Float64],
-    ).collect()
-    print(data)
-
-    figure, axis = plt.subplots()
-
-    axis.scatter(
-        data["current_density"] * 10,  # data is scaled wrong
-        data["voltage"],
-        marker=".",
-        label="Literature Data",
-    )
-
-    axis.axhline(
-        standard_state_potential, color="black", linestyle="--", label="OCV"
-    )
-
-    axis.set_ylim(0)
-    axis.margins(0, 0)
-    axis.set_xlabel("Current Density (mA/cm²)")
-    axis.set_ylabel("Voltage (V)")
-    axis.legend()
-    figure.set_size_inches(5, 5)
-    figure.tight_layout()
+    figure, _ = plot()
 
     figure.savefig(figure_dir.joinpath("data-and-OCV.svg"))
 
