@@ -125,9 +125,15 @@ axis.plot(
     label="Transport",
 )
 
+# DOCS: the Springer paper has an equation that you can use with λ=16 and T=25
+# to calculate this value for Ohms. λ=16 comes from Dr. DeCaluwe
+# https://iopscience.iop.org/article/10.1149/1.2085971
+# you can use a better catalyst/more catalyst to solve the kinetics problem
 voltages_with_ohmic_losses = voltages_with_transport_losses - currents * (
-    200e-3 * 0.02
+    0.27170327642266745
 )
+print("CURRENTS")
+print(currents * (200e-3))
 axis.plot(
     currents * 1000,  # A -> mA
     voltages_with_ohmic_losses,
