@@ -60,7 +60,7 @@ def plot() -> tuple[Figure, Axes]:
     axis.plot(
         currents * 1000,  # A -> mA
         kinetics_voltages,
-        label="Kinetcs",
+        label="Kinetics",
     )
 
     # update legend
