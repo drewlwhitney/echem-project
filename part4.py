@@ -2,11 +2,9 @@ from math import exp, log as ln
 
 import numpy as np
 from matplotlib import pyplot as plt
-from scipy import optimize
 
 import part3
 from common import C25, FARADAY, GASSY, currents, figure_dir
-from part2 import standard_state_potential as STANDARD_STATE_POTENTIAL
 from part3 import kinetics_voltages as KINETIC_VOLTAGES
 
 DIFFUSION_HYDROGEN = 1.309e-4  # m^2/s
